@@ -151,6 +151,20 @@ ready=true;Object.keys(R).forEach(run);}};})();
 .kp-cmp td.win { font-weight: 600; }
 .kp-cmp td.win span::after { content: " ●"; color: var(--kp-neon); font-size: 8px; vertical-align: 3px; }
 .kp-note { font-size: 13px; color: var(--warm-dim); }
+/* what's hitting */
+.kp-form { display: inline-flex; gap: 3px; vertical-align: middle; }
+.kp-form i { width: 9px; height: 9px; border-radius: 2px; display: inline-block; background: var(--glass-line); }
+.kp-form i.w { background: var(--kp-neon); box-shadow: 0 0 6px rgba(57,255,20,.35); }
+.kp-form i.l { background: var(--color-bad); }
+.kp-form i.p { background: var(--stone); }
+.kp-hot { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+.kp-hot .kp-tile .v { font-size: 24px; }
+.kp-hot .kp-tile .m { font-size: 14px; color: var(--warm); font-weight: 500; }
+.kp-filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.kp-bar { height: 6px; border-radius: 3px; background: var(--glass-line); position: relative; min-width: 60px; }
+.kp-bar b { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; background: linear-gradient(90deg, #8b5cf6, #39ff14); }
+.kp-trend.up { color: var(--kp-neon); } .kp-trend.down { color: var(--color-bad); } .kp-trend.flat { color: var(--stone); }
+
 .kp details { border-top: 1px solid var(--glass-line); padding-top: 18px; }
 .kp details summary { cursor: pointer; font: italic 400 18px var(--heading); color: var(--warm); }
 .kp details p, .kp details li { color: var(--warm-dim); max-width: 75ch; font-size: 13px; line-height: 1.7; font-weight: 300; }
@@ -177,6 +191,7 @@ ready=true;Object.keys(R).forEach(run);}};})();
 
   <nav class="kp-tabs" role="tablist" aria-label="Tracker views">
     <button class="kp-tab" role="tab" data-tab="leaderboard" aria-selected="true">Capper ratings</button>
+    <button class="kp-tab" role="tab" data-tab="hitting" aria-selected="false">What’s hitting</button>
     <button class="kp-tab" role="tab" data-tab="capper" aria-selected="false">Capper stats</button>
     <button class="kp-tab" role="tab" data-tab="compare" aria-selected="false">Compare</button>
     <button class="kp-tab" role="tab" data-tab="database" aria-selected="false">Full database</button>
@@ -199,7 +214,7 @@ ready=true;Object.keys(R).forEach(run);}};})();
         <thead><tr>
           <th>#</th><th data-field="capper">Capper</th><th class="num" data-field="picks">Picks</th><th data-field="record">Record</th>
           <th class="num sort" data-field="win_pct" data-sort="win_pct">Win rate ↕</th><th class="num sort" data-field="net_units" data-sort="net_units">Net units ↕</th>
-          <th class="num sort" data-field="roi" data-sort="roi">ROI ↕</th><th class="num" data-field="priced">Priced</th><th class="num" data-field="last10">Last 10</th>
+          <th class="num sort" data-field="roi" data-sort="roi">ROI ↕</th><th class="num" data-field="priced">Priced</th><th class="num" data-field="last10">Last 10</th><th class="num sort" data-field="u30" data-sort="u30">Last 30d ↕</th><th data-field="streak">Streak</th>
         </tr></thead>
         <tbody data-draw="lb-all"></tbody>
       </table>
@@ -222,6 +237,42 @@ ready=true;Object.keys(R).forEach(run);}};})();
     </div>
   </section>
 
+
+  <!-- WHAT'S HITTING -->
+  <section class="kp-sec" id="hitting" hidden>
+    <div>
+      <h2 class="kp-h2">What’s hitting</h2>
+      <p class="kp-sub">Every graded pick sorted by the prop it was on. See which markets are making money, which are trending, and where the units come from before you tail.</p>
+    </div>
+    <div class="kp-filters">
+      <select class="dash-select" id="ht-capper" data-draw="ht-capper" aria-label="Capper" data-source="picks"></select>
+      <select class="dash-select" id="ht-sport" data-draw="ht-sport" aria-label="Sport" data-source="picks"></select>
+      <div class="kp-seg" role="group" aria-label="Period">
+        <button data-hp="all" aria-pressed="true">All time</button>
+        <button data-hp="30" aria-pressed="false">Last 30 days</button>
+        <button data-hp="14" aria-pressed="false">Last 14 days</button>
+      </div>
+      <div class="kp-seg" role="group" aria-label="Side">
+        <button data-hs="" aria-pressed="true">All sides</button>
+        <button data-hs="OVER" aria-pressed="false">Overs</button>
+        <button data-hs="UNDER" aria-pressed="false">Unders</button>
+      </div>
+    </div>
+    <p class="kp-lede" data-draw="ht-summary">—</p>
+    <div class="kp-hot" data-draw="ht-hot"></div>
+    <div class="kp-card">
+      <h2 class="kp-h2">By market</h2>
+      <p class="kp-sub">Net units and ROI on the KP unit system (−150 risks 1.50u to win 1u). Trend compares the last 14 days with everything before. Tap a column to sort.</p>
+      <div class="kp-tw" data-draw="ht-table"></div>
+    </div>
+    <div class="kp-grid2" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr))">
+      <div class="kp-card"><h2 class="kp-h2">By price</h2><p class="kp-sub">Single picks only. How the favourites and the plus-money plays are landing.</p><div class="kp-tw" data-draw="ht-odds"></div></div>
+      <div class="kp-card"><h2 class="kp-h2">By league</h2><p class="kp-sub">Same filters, split by sport.</p><div class="kp-tw" data-draw="ht-league"></div></div>
+      <div class="kp-card"><h2 class="kp-h2">By units staked</h2><p class="kp-sub">Do the bigger-unit plays land more often?</p><div class="kp-tw" data-draw="ht-stake"></div></div>
+      <div class="kp-card"><h2 class="kp-h2">Last 15 in this view</h2><div class="kp-tw" data-draw="ht-recent"></div></div>
+    </div>
+  </section>
+
   <!-- CAPPER PROFILE -->
   <section class="kp-sec" id="capper" hidden>
     <div class="kp-row">
@@ -238,6 +289,7 @@ ready=true;Object.keys(R).forEach(run);}};})();
       <div class="kp-card"><h2 class="kp-h2">Performance by league</h2><div class="kp-tw" data-draw="cap-bd-sport"></div></div>
       <div class="kp-card"><h2 class="kp-h2">Performance by bet type</h2><div class="kp-tw" data-draw="cap-bd-type"></div></div>
       <div class="kp-card"><h2 class="kp-h2">Performance by position</h2><p class="kp-sub">FAV / DOG by price, OVER / UNDER by side, PARLAY for multi-leg.</p><div class="kp-tw" data-draw="cap-bd-pos"></div></div>
+      <div class="kp-card"><h2 class="kp-h2">Performance by market</h2><p class="kp-sub">Points, rebounds, receiving yards, strikeouts and more.</p><div class="kp-tw" data-draw="cap-bd-market"></div></div>
       <div class="kp-card"><h2 class="kp-h2">Last 15 picks</h2><div class="kp-tw" data-draw="cap-recent"></div></div>
     </div>
   </section>
@@ -293,6 +345,7 @@ ready=true;Object.keys(R).forEach(run);}};})();
       <li>Prices, in order: odds posted with the pick; otherwise the closing line at the exact same number (FanDuel, DraftKings, BetMGM first; closing prices marked °); PrizePicks-style picks at −137 a leg.</li>
       <li>Picks with no price at all are estimated at a flat 1U risked at −110 a leg (a 2-leg parlay at +264). Their odds are marked * in the database. WhizBang is left out of this: his unpriced plays are mostly heavy-chalk legs, and −110 would credit him units that never existed, so his unpriced picks count in the record only until real prices are loaded.</li>
       <li>Grades come from the official box scores and are never changed once settled.</li>
+      <li>What’s hitting: each pick is filed under its market from the pick text (Points, Rebounds, Receiving Yards, Rush Attempts, Strikeouts and so on). Slips and parlays sit in their own row because one result covers several legs. Trend compares the last 14 days’ win rate with everything before it (▲ hot or ▼ cold at 8+ points either way, with at least 3 decisions in the last 14 days).</li>
     </ul>
   </details>
 </div>
@@ -416,8 +469,14 @@ dash.calc('capperStats', {
   title: 'Capper stats (all time)',
   description: 'Record, win rate, net units and ROI per capper and for all VIP picks, on real prices only and including -110 estimates.',
   fn: (picks) => {
+    const maxD = picks.reduce((m, r) => r.date > m ? r.date : m, '0000');
+    const cut30 = new Date(Date.parse(maxD) - 29 * 864e5).toISOString().slice(0, 10);
     const agg = (rows) => {
       const w = rows.filter((r) => r.result === 'WIN').length, l = rows.filter((r) => r.result === 'LOSS').length;
+      const r30 = rows.filter((r) => r.date >= cut30 && r.net_units != null && r.result !== 'PUSH');
+      const ord = rows.filter((r) => r.result !== 'PUSH').sort((a, b) => b.date < a.date ? -1 : b.date > a.date ? 1 : b.id - a.id);
+      let sk = 0; while (sk < ord.length && ord[sk].result === ord[0].result) sk++;
+      const streak = ord.length ? (ord[0].result === 'WIN' ? 'W' : 'L') + sk : '—';
       const pr = rows.filter((r) => r.net_units != null && r.result !== 'PUSH');
       const net = pr.reduce((a, r) => a + r.net_units, 0), risk = pr.reduce((a, r) => a + r.units_risked, 0);
       const recent = rows.slice().sort((a, b) => b.date < a.date ? -1 : b.date > a.date ? 1 : a.id - b.id).filter((r) => r.result !== 'PUSH').slice(0, 10);
@@ -426,6 +485,7 @@ dash.calc('capperStats', {
         win_pct: w + l ? Math.round(1000 * w / (w + l)) / 10 : null, priced: pr.length,
         risked: Math.round(risk * 100) / 100, net_units: Math.round(net * 100) / 100,
         roi: risk ? Math.round(1000 * net / risk) / 10 : null, last10: `${rw}-${recent.length - rw}`,
+        u30: Math.round(r30.reduce((a, r) => a + r.net_units, 0) * 100) / 100, streak,
         first: rows.reduce((m, r) => r.date < m ? r.date : m, '9999'), last: rows.reduce((m, r) => r.date > m ? r.date : m, '0000') };
     };
     const names = [...new Set(picks.map((r) => r.capper))];
@@ -532,7 +592,7 @@ dash.draw('hl-leader', (el) => {
 const lbDraw = (src, extra) => (tb) => {
   const s = dash.data(src);
   if (s.status !== 'ok') {
-    tb.replaceChildren(); if (s.status === 'error') { const tr = KP.el('tr'); const td = KP.el('td', 'Couldn’t load the ratings.'); td.colSpan = 9; tr.append(td); tb.append(tr); }
+    tb.replaceChildren(); if (s.status === 'error') { const tr = KP.el('tr'); const td = KP.el('td', 'Couldn’t load the ratings.'); td.colSpan = 11; tr.append(td); tb.append(tr); }
     return;
   }
   const k = KP.sortKey, d = KP.sortDir;
@@ -545,6 +605,8 @@ const lbDraw = (src, extra) => (tb) => {
     tr.append(Object.assign(KP.el('td'), {}), nm, KP.el('td', r.picks, 'num'), KP.el('td', r.record), KP.el('td', KP.fmtPct(r.win_pct), 'num'),
       KP.el('td', KP.fmtU(r.net_units), 'num ' + KP.cls(r.net_units)), KP.el('td', KP.fmtRoi(r.roi), 'num ' + KP.cls(r.roi)),
       KP.el('td', `${r.priced}/${r.picks}`, 'num kp-mut'), KP.el('td', extra(r), extra === lbMonth ? '' : 'num'));
+    if (extra !== lbMonth) tr.append(KP.el('td', KP.fmtU(r.u30), 'num ' + KP.cls(r.u30)),
+      KP.el('td', r.streak, r.streak && r.streak[0] === 'W' ? 'kp-pos' : r.streak && r.streak[0] === 'L' ? 'kp-neg' : 'kp-mut'));
     tr.firstChild.append(rank);
     if (r.capper !== 'All VIP') tr.onclick = () => KP.openCapper(r.capper);
     return tr;
@@ -580,7 +642,7 @@ const capSelect = (key, after) => (sel) => {
   sel.value = KP[key];
   sel.onchange = () => { KP[key] = sel.value; after(); };
 };
-dash.draw('cap-sel', capSelect('capper', () => ['cap-summary', 'cap-tiles', 'cap-curve', 'cap-bd-sport', 'cap-bd-type', 'cap-bd-pos', 'cap-recent', 'cap-sel'].forEach((d) => dash.draw(d))));
+dash.draw('cap-sel', capSelect('capper', () => ['cap-summary', 'cap-tiles', 'cap-curve', 'cap-bd-sport', 'cap-bd-type', 'cap-bd-pos', 'cap-bd-market', 'cap-recent', 'cap-sel'].forEach((d) => dash.draw(d))));
 dash.draw('cap-summary', (el) => {
   const r = KP.statRow(KP.capper); if (!r) { el.textContent = '—'; return; }
   const w = KP.w(r.capper);
@@ -625,7 +687,7 @@ dash.draw('cap-recent', (el) => {
   const th = KP.el('thead'); th.append(hr); t.append(th, tb); el.replaceChildren(t);
 });
 KP.openCapper = (n) => { KP.capper = n; KP.showTab('capper');
-  ['cap-sel', 'cap-summary', 'cap-tiles', 'cap-curve', 'cap-bd-sport', 'cap-bd-type', 'cap-bd-pos', 'cap-recent'].forEach((d) => dash.draw(d)); };
+  ['cap-sel', 'cap-summary', 'cap-tiles', 'cap-curve', 'cap-bd-sport', 'cap-bd-type', 'cap-bd-pos', 'cap-bd-market', 'cap-recent'].forEach((d) => dash.draw(d)); };
 
 // ---------- compare ----------
 const cmpRedraw = () => ['cmp-a', 'cmp-b', 'cmp-table', 'cmp-legend', 'cmp-curve'].forEach((d) => dash.draw(d));
@@ -696,6 +758,205 @@ document.querySelectorAll('#db-q').forEach((i) => i.addEventListener('input', ()
 document.querySelectorAll('#db-result').forEach((s) => s.addEventListener('change', () => { KP.fr = s.value; KP.limit = 50; dash.draw('db-body'); dash.draw('db-count'); }));
 document.querySelectorAll('#db-more').forEach((b) => b.addEventListener('click', () => { KP.limit += 50; dash.draw('db-body'); dash.draw('db-count'); }));
 
+KP.MK = [
+  [/pts\s*\+\s*reb\s*\+\s*ast|points?\s*\+\s*rebounds?\s*\+\s*assists?|\bp\s*\+\s*r\s*\+\s*a\b|\bpra\b/i, 'Pts + Reb + Ast'],
+  [/pts\s*\+\s*reb|points?\s*\+\s*rebounds?|\bp\s*\+\s*r\b/i, 'Pts + Reb'],
+  [/pts\s*\+\s*ast|points?\s*\+\s*assists?|\bp\s*\+\s*a\b/i, 'Pts + Ast'],
+  [/reb\s*\+\s*ast|rebounds?\s*\+\s*assists?|\br\s*\+\s*a\b/i, 'Reb + Ast'],
+  [/h\s*\+\s*r\s*\+\s*rbi|hits?\s*\+\s*runs?\s*\+\s*rbi|\bhrr\b/i, 'Hits + Runs + RBIs'],
+  [/passing tds?|pass tds?/i, 'Passing TDs'],
+  [/win a set/i, 'Win a Set'],
+  [/to score/i, 'Team to Score'],
+  [/\bfga\b|fg att|field goals? att/i, 'FG Attempts'],
+  [/\bfgm\b|fg made|field goals? made/i, 'FG Made'],
+  [/targets?/i, 'Targets'],
+  [/time on ice/i, 'Time on Ice'],
+  [/\bbtts\b|both teams/i, 'Both Teams to Score'],
+  [/\bfta\b|free throws? att/i, 'FT Attempts'],
+  [/\bftm\b|free throws? made/i, 'FT Made'],
+  [/singles?/i, 'Singles'],
+  [/\ber\b/i, 'Earned Runs'],
+  [/rush\w*\s*\+\s*rec\w*\s*(yds|yards)/i, 'Rush + Rec Yards'],
+  [/pass\w*\s*\+\s*rush\w*\s*(yds|yards)/i, 'Pass + Rush Yards'],
+  [/rec\w*\s*(yds|yards)|receiving/i, 'Receiving Yards'],
+  [/rush\w*\s*(yds|yards)|rushing yards/i, 'Rushing Yards'],
+  [/pass\w*\s*(yds|yards)|passing yards/i, 'Passing Yards'],
+  [/rush\w*\s*att|carries|\br att\b/i, 'Rush Attempts'],
+  [/pass\w*\s*att/i, 'Pass Attempts'],
+  [/completions?|pass comp/i, 'Completions'],
+  [/receptions?|\brec\b|catches/i, 'Receptions'],
+  [/touchdown|\btd\b/i, 'Touchdowns'],
+  [/interceptions?|\bints?\b/i, 'Interceptions'],
+  [/shots? on (goal|target)|\bsog\b|\bsot\b|\bsho\b/i, 'Shots on Goal'],
+  [/saves?/i, 'Saves'],
+  [/strikeouts?|\bk['’]?s\b|\bks\b|\d\s*k['’]?s?\b/i, 'Strikeouts'],
+  [/outs recorded|pitching outs|\bouts\b|\bpo\b/i, 'Outs Recorded'],
+  [/earned runs?/i, 'Earned Runs'],
+  [/hits allowed/i, 'Hits Allowed'],
+  [/walks allowed|walks/i, 'Walks'],
+  [/total bases/i, 'Total Bases'],
+  [/home runs?|\bhr\b/i, 'Home Runs'],
+  [/\brbis?\b/i, 'RBIs'],
+  [/\bhits?\b/i, 'Hits'],
+  [/3-?pt|threes?|3pm|3-pointers?|three pointers?/i, '3-Pointers Made'],
+  [/rebounds?|\breb\b|\brebs\b/i, 'Rebounds'],
+  [/assists?|\bast\b/i, 'Assists'],
+  [/steals?\s*\+\s*blocks?|stocks/i, 'Steals + Blocks'],
+  [/steals?/i, 'Steals'],
+  [/blocks?|blocked shots/i, 'Blocks'],
+  [/turnovers?/i, 'Turnovers'],
+  [/goals?\b/i, 'Goals'],
+  [/points?|\bpts\b/i, 'Points'],
+];
+
+KP.market = (r) => {
+  if (r.bet_type === 'Parlay') return 'Slips & parlays';
+  if (r.bet_type === 'Side / ML') return 'Sides & moneylines';
+  if (r.bet_type === 'Game total') return 'Game totals';
+  if (r.bet_type !== 'Player prop') return 'Other bets';
+  const t = (r.pick || '').replace(/\(.*?\)/g, ' ');
+  for (const [re, name] of KP.MK) if (re.test(t)) return name;
+  return 'Other props';
+};
+Object.assign(KP, { hc: 'Kiwi', hsp: '', hp: 'all', hs: '', hSort: 'net_units', hDir: -1 });
+// the units a pick counts for in the current mode (real prices only, or with the flat -110 estimates)
+KP.u = (r) => (KP.mode === 'real' && r.odds_source === 'assumed -110') ? null : r.net_units;
+KP.risk = (r) => (KP.mode === 'real' && r.odds_source === 'assumed -110') ? null : r.units_risked;
+KP.agg = (rs) => {
+  const w = rs.filter((r) => r.result === 'WIN').length, l = rs.filter((r) => r.result === 'LOSS').length;
+  const pr = rs.filter((r) => KP.u(r) != null && r.result !== 'PUSH');
+  const net = d3.sum(pr, KP.u), risk = d3.sum(pr, KP.risk);
+  const ord = rs.slice().sort((a, b) => b.date < a.date ? -1 : b.date > a.date ? 1 : b.id - a.id);
+  return { picks: rs.length, w, l, record: `${w}-${l}`, win_pct: w + l ? 100 * w / (w + l) : null,
+    net_units: Math.round(net * 100) / 100, risk, roi: risk ? 100 * net / risk : null, form: ord.slice(0, 10).map((r) => r.result) };
+};
+KP.hView = (ignorePeriod) => {
+  const p = dash.data('picks'); if (p.status !== 'ok') return null;
+  const maxD = p.data.reduce((m, r) => r.date > m ? r.date : m, '0000');
+  const cut = KP.hp === 'all' || ignorePeriod ? '0000' : new Date(Date.parse(maxD) - (+KP.hp - 1) * 864e5).toISOString().slice(0, 10);
+  return p.data.filter((r) => (!KP.hc || r.capper === KP.hc) && (!KP.hsp || r.sport === KP.hsp) && (!KP.hs || r.position === KP.hs) && r.date >= cut);
+};
+KP.maxDate = () => { const p = dash.data('picks'); return p.status === 'ok' ? p.data.reduce((m, r) => r.date > m ? r.date : m, '0000') : null; };
+KP.formEl = (form) => { const f = KP.el('span', null, 'kp-form'); f.setAttribute('aria-label', 'Last ' + form.length + ': ' + form.join(', '));
+  form.slice().reverse().forEach((x) => f.append(KP.el('i', null, x === 'WIN' ? 'w' : x === 'LOSS' ? 'l' : 'p'))); return f; };
+KP.groupTable = (el, groups, opts = {}) => {
+  // groups: [{group, rows}] -> sortable table with record, win %, units, ROI, form (+ trend)
+  if (!groups) { el.textContent = '—'; return; }
+  const maxD = KP.maxDate(); const cut14 = maxD ? new Date(Date.parse(maxD) - 13 * 864e5).toISOString().slice(0, 10) : '0000';
+  let data = groups.map(({ group, rows }) => {
+    const a = KP.agg(rows);
+    const recent = KP.agg(rows.filter((r) => r.date >= cut14)), before = KP.agg(rows.filter((r) => r.date < cut14));
+    const trend = recent.w + recent.l >= 3 && before.win_pct != null ? recent.win_pct - before.win_pct : null;
+    return { group, ...a, trend, recent };
+  });
+  if (opts.min) {   // tiny samples say nothing on their own: roll them into one row
+    const small = data.filter((d) => d.picks < opts.min); data = data.filter((d) => d.picks >= opts.min);
+    if (small.length) { const rows = groups.filter((g) => small.some((d) => d.group === g.group)).flatMap((g) => g.rows);
+      data.push({ group: `Other markets (${small.length}, under ${opts.min} picks each)`, ...KP.agg(rows), trend: null, recent: KP.agg([]), small: true }); }
+  }
+  const k = opts.sortable ? KP.hSort : 'picks', dir = opts.sortable ? KP.hDir : -1;
+  data.sort((a, b) => (a.small - b.small) || ((a[k] ?? -1e9) - (b[k] ?? -1e9)) * dir || b.picks - a.picks);
+  if (!data.length) { el.replaceChildren(KP.el('p', 'No graded picks in this view yet.', 'kp-note')); return; }
+  const t = KP.el('table', null, 'kp-t');
+  const cols = [[opts.label || 'Market', null], ['Picks', 'picks', 1], ['Record', null], ['Win rate', 'win_pct', 1], ['Net units', 'net_units', 1], ['ROI', 'roi', 1]];
+  if (opts.form !== false) cols.push(['Last 10', null]);
+  if (opts.trend) cols.push(['Trend', 'trend', 1]);
+  const hr = KP.el('tr');
+  cols.forEach(([l, f, n]) => { const th = KP.el('th', l + (opts.sortable && f ? ' ↕' : ''), (n ? 'num' : '') + (opts.sortable && f ? ' sort' : ''));
+    if (opts.sortable && f) th.onclick = () => { KP.hDir = KP.hSort === f ? -KP.hDir : -1; KP.hSort = f; dash.draw('ht-table'); };
+    hr.append(th); });
+  const tb = KP.el('tbody');
+  data.forEach((d) => {
+    const tr = KP.el('tr');
+    const g = KP.el('td'); g.append(KP.el('b', d.group));
+    const fm = KP.el('td'); fm.append(KP.formEl(d.form));
+    tr.append(g, KP.el('td', d.picks, 'num'), KP.el('td', d.record), KP.el('td', KP.fmtPct(d.win_pct), 'num'),
+      KP.el('td', KP.fmtU(d.net_units), 'num ' + KP.cls(d.net_units)), KP.el('td', KP.fmtRoi(d.roi == null ? null : Math.round(d.roi * 10) / 10), 'num ' + KP.cls(d.roi)));
+    if (opts.form !== false) tr.append(fm);
+    if (opts.trend) {
+      const c = d.trend == null ? 'flat' : d.trend >= 8 ? 'up' : d.trend <= -8 ? 'down' : 'flat';
+      const td = KP.el('td', d.trend == null ? '—' : (c === 'up' ? '▲ hot' : c === 'down' ? '▼ cold' : '● steady'), 'num kp-trend ' + c);
+      td.title = d.trend == null ? 'Under 3 decisions in the last 14 days' : `Last 14 days ${d.recent.record} (${KP.fmtPct(d.recent.win_pct)})`;
+      tr.append(td);
+    }
+    tb.append(tr);
+  });
+  const th = KP.el('thead'); th.append(hr); t.append(th, tb); el.replaceChildren(t);
+};
+KP.byMarket = (rows) => { const m = d3.group(rows, KP.market); return [...m].map(([group, rs]) => ({ group, rows: rs })); };
+const htRedraw = () => ['ht-capper', 'ht-sport', 'ht-summary', 'ht-hot', 'ht-table', 'ht-odds', 'ht-league', 'ht-stake', 'ht-recent'].forEach((d) => dash.draw(d));
+dash.draw('ht-capper', (sel) => {
+  const names = KP.allNames();
+  sel.replaceChildren(new Option('All cappers', ''), ...names.map((n) => new Option(n, n)));
+  sel.value = KP.hc; sel.onchange = () => { KP.hc = sel.value; htRedraw(); };
+});
+dash.draw('ht-sport', (sel) => {
+  const p = dash.data('picks'); const vals = p.status === 'ok' ? [...new Set(p.data.map((r) => r.sport))].sort() : [];
+  sel.replaceChildren(new Option('All sports', ''), ...vals.map((v) => new Option(v, v)));
+  sel.value = KP.hsp; sel.onchange = () => { KP.hsp = sel.value; htRedraw(); };
+});
+document.querySelectorAll('[data-hp]').forEach((b) => b.addEventListener('click', () => { KP.hp = b.dataset.hp;
+  document.querySelectorAll('[data-hp]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); htRedraw(); }));
+document.querySelectorAll('[data-hs]').forEach((b) => b.addEventListener('click', () => { KP.hs = b.dataset.hs;
+  document.querySelectorAll('[data-hs]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); htRedraw(); }));
+KP.hLabel = () => (KP.hc || 'All cappers') + (KP.hsp ? ' · ' + KP.hsp : '') + (KP.hs ? ' · ' + KP.hs.toLowerCase() + 's' : '') +
+  (KP.hp === 'all' ? ', all time' : ', last ' + KP.hp + ' days');
+dash.draw('ht-summary', (el) => {
+  const v = KP.hView(); if (!v) { el.textContent = dash.data('picks').status === 'error' ? 'Couldn’t load the picks.' : '—'; return; }
+  const a = KP.agg(v);
+  el.replaceChildren(KP.el('b', KP.hLabel()), ': ', KP.el('b', a.picks + ' graded picks'), ', ', KP.el('b', a.record),
+    ' (' + KP.fmtPct(a.win_pct) + ' win rate), ', KP.el('b', KP.fmtU(a.net_units), KP.cls(a.net_units)),
+    ' on ' + a.risk.toFixed(1) + 'u risked, ' + KP.fmtRoi(a.roi == null ? null : Math.round(a.roi * 10) / 10) + ' ROI.');
+});
+dash.draw('ht-hot', (el) => {
+  const all = KP.hView(true); if (!all) { el.replaceChildren(); return; }
+  const maxD = KP.maxDate(); const cut30 = new Date(Date.parse(maxD) - 29 * 864e5).toISOString().slice(0, 10);
+  const mk = (rows, min) => KP.byMarket(rows).map(({ group, rows }) => ({ group, ...KP.agg(rows) })).filter((d) => d.w + d.l >= min);
+  const recent = mk(all.filter((r) => r.date >= cut30), 4), ever = mk(all, 10);
+  const tile = (label, d, note) => { const t = KP.el('div', null, 'kp-tile'); t.append(KP.el('span', label, 'l'));
+    if (!d) { t.append(KP.el('span', '—', 'v kp-mut'), KP.el('span', 'Not enough picks yet', 'n')); return t; }
+    t.append(KP.el('span', d.group, 'm'), KP.el('span', KP.fmtU(d.net_units), 'v ' + KP.cls(d.net_units)),
+      KP.el('span', `${d.record} · ${KP.fmtPct(d.win_pct)}${note ? ' · ' + note : ''}`, 'n')); t.append(KP.formEl(d.form)); return t; };
+  const by = (arr, f, dir) => arr.slice().sort((a, b) => (f(b) - f(a)) * dir)[0];
+  const hot = by(recent, (d) => d.net_units, 1), cold = by(recent, (d) => d.net_units, -1);
+  const best = by(ever, (d) => d.win_pct, 1), money = by(ever, (d) => d.net_units, 1);
+  el.replaceChildren(tile('Hottest · last 30 days', hot, 'units'), tile('Best hit rate · all time', best, '10+ picks'),
+    tile('Most units · all time', money), tile('Coldest · last 30 days', cold && cold.net_units < 0 ? cold : null, 'fade it'));
+});
+dash.draw('ht-table', (el) => { const v = KP.hView(); KP.groupTable(el, v && KP.byMarket(v), { sortable: true, trend: true, min: 3 }); });
+dash.draw('ht-odds', (el) => {
+  const v = KP.hView(); if (!v) { el.textContent = '—'; return; }
+  const band = (o) => o == null ? null : o <= -200 ? '−200 or shorter' : o <= -130 ? '−130 to −199' : o < 120 ? '−129 to +119' : '+120 or longer';
+  const singles = v.filter((r) => r.bet_type !== 'Parlay' && r.odds != null && r.odds_source !== 'assumed -110');
+  const order = ['−200 or shorter', '−130 to −199', '−129 to +119', '+120 or longer'];
+  const g = d3.group(singles, (r) => band(+r.odds));
+  KP.groupTable(el, order.filter((o) => g.has(o)).map((o) => ({ group: o, rows: g.get(o) })), { label: 'Price', form: false });
+});
+dash.draw('ht-league', (el) => { const v = KP.hView(); KP.groupTable(el, v && [...d3.group(v, (r) => r.sport)].map(([group, rows]) => ({ group, rows })), { label: 'League', form: false }); });
+dash.draw('ht-stake', (el) => {
+  const v = KP.hView(); if (!v) { el.textContent = '—'; return; }
+  const band = (u) => u == null ? null : u < 1.2 ? 'Under 1.2u' : u < 1.6 ? '1.2u to 1.59u' : u < 2.5 ? '1.6u to 2.49u' : '2.5u and up';
+  const order = ['Under 1.2u', '1.2u to 1.59u', '1.6u to 2.49u', '2.5u and up'];
+  const g = d3.group(v.filter((r) => KP.risk(r) != null), (r) => band(r.units_risked));
+  KP.groupTable(el, order.filter((o) => g.has(o)).map((o) => ({ group: o, rows: g.get(o) })), { label: 'Units risked', form: false });
+});
+dash.draw('ht-recent', (el) => {
+  const v = KP.hView(); if (!v) { el.textContent = '—'; return; }
+  const rows = v.slice().sort((a, b) => b.date < a.date ? -1 : b.date > a.date ? 1 : b.id - a.id).slice(0, 15);
+  if (!rows.length) { el.replaceChildren(KP.el('p', 'No graded picks in this view yet.', 'kp-note')); return; }
+  const t = KP.el('table', null, 'kp-t'); const hr = KP.el('tr');
+  [['Date'], ['Pick'], ['Market'], ['Odds', 1], ['Result'], ['Net', 1]].forEach(([l, n]) => hr.append(KP.el('th', l, n ? 'num' : '')));
+  const tb = KP.el('tbody');
+  rows.forEach((r) => { const tr = KP.el('tr'); const pr = KP.el('td'); pr.append(KP.pill(r.result));
+    tr.append(KP.el('td', d3.utcFormat('%-d %b')(KP.parseDate(r.date))), KP.el('td', (KP.hc ? '' : r.capper + ': ') + (r.pick || '(no text)'), 'wrap'),
+      KP.el('td', KP.market(r), 'kp-mut'), KP.el('td', KP.fmtOdds(r.odds), 'num'), pr, KP.el('td', KP.fmtU(KP.u(r)), 'num ' + KP.cls(KP.u(r)))); tb.append(tr); });
+  const th = KP.el('thead'); th.append(hr); t.append(th, tb); el.replaceChildren(t);
+});
+dash.draw('cap-bd-market', (el) => {
+  const p = dash.data('picks'); if (p.status !== 'ok') { el.textContent = '—'; return; }
+  KP.groupTable(el, KP.byMarket(p.data.filter((r) => r.capper === KP.capper)), { trend: true, min: 3, form: false });
+});
+
 // ---------- ambient particles (decorative, off when motion is reduced) ----------
 dash.draw('fx', {
   mount(el) {
@@ -730,11 +991,12 @@ dash.draw('statbar', (el) => {
     ['Record', 'record', null, () => r.record],
     ['Win rate', 'win_pct', r.win_pct, (v) => v.toFixed(1) + '%'],
     ['Net units', 'net_units', r.net_units, (v) => KP.fmtU(Math.round(v * 100) / 100)],
-    ['ROI', 'roi', r.roi, (v) => KP.fmtRoi(Math.round(v * 10) / 10)]];
+    ['ROI', 'roi', r.roi, (v) => KP.fmtRoi(Math.round(v * 10) / 10)],
+    ['Last 30 days', 'u30', r.u30, (v) => KP.fmtU(Math.round(v * 100) / 100)]];
   const vals = [];
   el.replaceChildren(...items.map(([label, f, target, fmt]) => {
     const d = KP.el('div', null, 'kp-stat'); d.id = 'stat-' + f;
-    const v = KP.mark('span', 'capperStats', f, w, fmt(target ?? 0), 'v ' + (['net_units', 'roi'].includes(f) ? KP.cls(r[f]) : ''));
+    const v = KP.mark('span', 'capperStats', f, w, fmt(target ?? 0), 'v ' + (['net_units', 'roi', 'u30'].includes(f) ? KP.cls(r[f]) : ''));
     d.append(KP.el('span', label, 'l'), v); vals.push([v, target, fmt]); return d;
   }));
   const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -750,14 +1012,14 @@ dash.draw('statbar', (el) => {
 // ---------- tabs ----------
 KP.showTab = (id) => {
   document.querySelectorAll('.kp-tab').forEach((t) => t.setAttribute('aria-selected', String(t.dataset.tab === id)));
-  ['leaderboard', 'capper', 'compare', 'database'].forEach((s) => document.querySelectorAll('#' + s).forEach((e) => { e.hidden = s !== id; }));
+  ['leaderboard', 'hitting', 'capper', 'compare', 'database'].forEach((s) => document.querySelectorAll('#' + s).forEach((e) => { e.hidden = s !== id; }));
   dash.setLink(id);
   ['lb-curve','cap-curve','cmp-curve'].forEach((d) => dash.draw(d));
 };
 let KPrt; window.addEventListener('resize', () => { clearTimeout(KPrt); KPrt = setTimeout(() => ['lb-curve','cap-curve','cmp-curve'].forEach((d) => dash.draw(d)), 200); });
 document.querySelectorAll('.kp-tab').forEach((t) => t.addEventListener('click', () => KP.showTab(t.dataset.tab)));
 const h = (location.hash || '').slice(1);
-if (['leaderboard', 'capper', 'compare', 'database'].includes(h)) KP.showTab(h);
+if (['leaderboard', 'hitting', 'capper', 'compare', 'database'].includes(h)) KP.showTab(h);
 </script>
 
 <p class="kp-upd" id="kp-upd"></p>
