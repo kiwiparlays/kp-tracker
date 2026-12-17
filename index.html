@@ -185,7 +185,7 @@ ready=true;Object.keys(R).forEach(run);}};})();
   <header class="kp-head" id="top">
     <span class="kp-over">Kiwi Parlays · VIP</span>
     <div class="kp-brand"><span class="kp-k" aria-hidden="true">K</span><h1 class="kp-title">The VIP <em>Tracker</em></h1></div>
-    <p class="kp-lede"><b data-draw="hl-picks" data-source="capperStats" data-field="picks" data-where="capper=All%20VIP&amp;mode=all">—</b> graded VIP picks from <b data-draw="hl-cappers">—</b> cappers since <b data-draw="hl-since">—</b>. All VIP is <b data-draw="hl-record" data-source="capperStats" data-field="record" data-where="capper=All%20VIP&amp;mode=all">—</b> (<b data-draw="hl-win" data-source="capperStats" data-field="win_pct" data-where="capper=All%20VIP&amp;mode=all">—</b> win rate). <b data-draw="hl-leader">—</b> leads on net units.</p>
+    <p class="kp-lede"><b data-draw="hl-picks" data-source="capperStats" data-field="picks" data-where="capper=All%20VIP&amp;mode=all">—</b> graded VIP picks from <b data-draw="hl-cappers">—</b> current cappers since <b data-draw="hl-since">—</b>. All VIP is <b data-draw="hl-record" data-source="capperStats" data-field="record" data-where="capper=All%20VIP&amp;mode=all">—</b> (<b data-draw="hl-win" data-source="capperStats" data-field="win_pct" data-where="capper=All%20VIP&amp;mode=all">—</b> win rate). <b data-draw="hl-leader">—</b> leads on net units.</p>
     <div class="kp-statbar" id="statbar" data-draw="statbar"></div>
   </header>
 
@@ -353,6 +353,8 @@ ready=true;Object.keys(R).forEach(run);}};})();
 <script>
 // ---------- shared helpers ----------
 window.KP = window.KP || { mode: 'all', capper: 'Kiwi', a: 'Kiwi', b: 'Sips', period: 'all', sortKey: 'net_units', sortDir: -1, q: '', fc: '', fs: '', fr: '', limit: 50 };
+// Saxon, 2026-12-18: Salvo removed from the VIP server. His record stays here under Former cappers but is left out of All VIP.
+KP.FORMER = ['Salvo'];
 KP.fmtU = (v) => v == null ? '—' : (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(2) + 'u';
 KP.fmtPct = (v) => v == null ? '—' : v.toFixed(1) + '%';
 KP.fmtRoi = (v) => v == null ? '—' : (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(1) + '%';
@@ -436,7 +438,7 @@ KP.curveSeries = (names) => {
   return names.map((n) => ({ name: n, color: KP.capperColor(n, order),
     points: c.data.filter((r) => r.capper === n && r.mode === KP.mode).map((r) => ({ date: KP.parseDate(r.date), cum: r.cum_units })) }));
 };
-KP.allNames = () => { const s = dash.data('capperStats'); return s.status === 'ok' ? s.data.filter((r) => r.capper !== 'All VIP' && r.mode === 'real').map((r) => r.capper) : []; };
+KP.allNames = () => { const s = dash.data('capperStats'); return s.status === 'ok' ? s.data.filter((r) => r.capper !== 'All VIP' && !KP.FORMER.includes(r.capper) && r.mode === 'real').map((r) => r.capper) : []; };
 KP.statRow = (n) => { const s = dash.data('capperStats'); return s.status === 'ok' ? s.data.find((r) => r.capper === n && r.mode === KP.mode) : null; };
 KP.w = (n) => 'capper=' + KP.enc(n) + '&mode=' + KP.mode;
 
@@ -493,7 +495,7 @@ dash.calc('capperStats', {
     ['real', 'all'].forEach((mode) => {
       const P = mode === 'real' ? picks.map((r) => r.odds_source === 'assumed -110' ? { ...r, net_units: null, units_risked: null } : r) : picks;
       names.forEach((n) => out.push({ capper: n, mode, ...agg(P.filter((r) => r.capper === n)) }));
-      out.push({ capper: 'All VIP', mode, ...agg(P) });
+      out.push({ capper: 'All VIP', mode, ...agg(P.filter((r) => !KP.FORMER.includes(r.capper))) });
     });
     return out;
   },
@@ -517,7 +519,7 @@ dash.calc('monthStats', {
       const P = (mode === 'real' ? picks.map((r) => r.odds_source === 'assumed -110' ? { ...r, net_units: null, units_risked: null } : r) : picks)
         .filter((r) => r.date.slice(0, 7) === month);
       [...new Set(P.map((r) => r.capper))].forEach((n) => out.push({ capper: n, mode, month, ...agg(P.filter((r) => r.capper === n)) }));
-      out.push({ capper: 'All VIP', mode, month, ...agg(P) });
+      out.push({ capper: 'All VIP', mode, month, ...agg(P.filter((r) => !KP.FORMER.includes(r.capper))) });
     });
     return out;
   },
@@ -534,7 +536,7 @@ dash.calc('breakdown', {
     ['real', 'all'].forEach((mode) => {
       const P = mode === 'real' ? picks.map((r) => r.odds_source === 'assumed -110' ? { ...r, net_units: null, units_risked: null } : r) : picks;
       names.forEach((n) => {
-        const mine = n === 'All VIP' ? P : P.filter((r) => r.capper === n);
+        const mine = n === 'All VIP' ? P.filter((r) => !KP.FORMER.includes(r.capper)) : P.filter((r) => r.capper === n);
         Object.entries(dims).forEach(([dim, col]) => {
           [...new Set(mine.map((r) => r[col]))].forEach((g) => {
             const rs = mine.filter((r) => r[col] === g);
@@ -562,7 +564,7 @@ dash.calc('curve', {
       const pr = picks.filter((r) => r.net_units != null && (mode === 'all' || r.odds_source !== 'assumed -110'));
       const names = [...new Set(pr.map((r) => r.capper))].concat('All VIP');
       names.forEach((n) => {
-        const byDay = d3.rollup(n === 'All VIP' ? pr : pr.filter((r) => r.capper === n), (v) => d3.sum(v, (r) => r.net_units), (r) => r.date);
+        const byDay = d3.rollup(n === 'All VIP' ? pr.filter((r) => !KP.FORMER.includes(r.capper)) : pr.filter((r) => r.capper === n), (v) => d3.sum(v, (r) => r.net_units), (r) => r.date);
         let cum = 0;
         [...byDay.keys()].sort().forEach((d) => { cum += byDay.get(d); out.push({ capper: n, mode, date: d, cum_units: Math.round(cum * 100) / 100 }); });
       });
@@ -582,7 +584,7 @@ dash.draw('hl-win', (el) => { const r = KP.statRow('All VIP'); el.textContent = 
 dash.draw('hl-leader', (el) => {
   const s = dash.data('capperStats');
   if (s.status !== 'ok') { el.textContent = '—'; return; }
-  const top = s.data.filter((r) => r.capper !== 'All VIP' && r.mode === KP.mode && r.priced >= 20).sort((a, b) => b.net_units - a.net_units)[0];
+  const top = s.data.filter((r) => r.capper !== 'All VIP' && !KP.FORMER.includes(r.capper) && r.mode === KP.mode && r.priced >= 20).sort((a, b) => b.net_units - a.net_units)[0];
   if (!top) { el.textContent = '—'; return; }
   el.replaceChildren(KP.mark('span', 'capperStats', 'capper', KP.w(top.capper), top.capper), ' (',
     KP.mark('span', 'capperStats', 'net_units', KP.w(top.capper), KP.fmtU(top.net_units)), ')');
@@ -596,12 +598,15 @@ const lbDraw = (src, extra) => (tb) => {
     return;
   }
   const k = KP.sortKey, d = KP.sortDir;
-  const rows = s.data.filter((r) => r.capper !== 'All VIP' && r.mode === KP.mode).sort((a, b) => ((a[k] ?? -1e9) - (b[k] ?? -1e9)) * d);
+  const rows = s.data.filter((r) => r.capper !== 'All VIP' && !KP.FORMER.includes(r.capper) && r.mode === KP.mode).sort((a, b) => ((a[k] ?? -1e9) - (b[k] ?? -1e9)) * d);
   rows.push(s.data.find((r) => r.capper === 'All VIP' && r.mode === KP.mode));
-  tb.replaceChildren(...rows.filter(Boolean).map((r, i) => {
+  const former = s.data.filter((r) => KP.FORMER.includes(r.capper) && r.mode === KP.mode);
+  const trs = rows.filter(Boolean).concat(former).map((r, i) => {
+    const isF = KP.FORMER.includes(r.capper);
     const tr = KP.el('tr', null, r.capper === 'All VIP' ? '' : 'click'); tr.dataset.key = KP.enc(r.capper) + ',' + r.mode;
-    const rank = r.capper === 'All VIP' ? KP.el('span', '') : KP.el('span', i + 1, 'kp-rank' + (i === 0 ? ' top' : ''));
-    const nm = KP.el('td'); const b = KP.el('b', r.capper); nm.append(b);
+    if (isF) tr.style.opacity = '.55';
+    const rank = r.capper === 'All VIP' || isF ? KP.el('span', '') : KP.el('span', i + 1, 'kp-rank' + (i === 0 ? ' top' : ''));
+    const nm = KP.el('td'); const b = KP.el('b', r.capper); nm.append(b); if (isF) nm.append(KP.el('span', ' · former', 'kp-mut'));
     tr.append(Object.assign(KP.el('td'), {}), nm, KP.el('td', r.picks, 'num'), KP.el('td', r.record), KP.el('td', KP.fmtPct(r.win_pct), 'num'),
       KP.el('td', KP.fmtU(r.net_units), 'num ' + KP.cls(r.net_units)), KP.el('td', KP.fmtRoi(r.roi), 'num ' + KP.cls(r.roi)),
       KP.el('td', `${r.priced}/${r.picks}`, 'num kp-mut'), KP.el('td', extra(r), extra === lbMonth ? '' : 'num'));
@@ -610,7 +615,12 @@ const lbDraw = (src, extra) => (tb) => {
     tr.firstChild.append(rank);
     if (r.capper !== 'All VIP') tr.onclick = () => KP.openCapper(r.capper);
     return tr;
-  }));
+  });
+  if (former.length) {
+    const hr = KP.el('tr'); const td = KP.el('td', 'Former cappers · full record kept, not counted in All VIP', 'kp-mut'); td.colSpan = 11; hr.append(td);
+    trs.splice(trs.length - former.length, 0, hr);
+  }
+  tb.replaceChildren(...trs);
 };
 const lbMonth = (r) => r.month;
 dash.draw('lb-all', lbDraw('capperStats', (r) => r.last10));
